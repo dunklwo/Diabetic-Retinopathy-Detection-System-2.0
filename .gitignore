@@ -1,2 +1,8 @@
 vit_green_best.pth 
 vit_extracted/ 
+venv/ 
+venv/ 
+*.h5 
+*.pth 
+vit_extracted/ 
+vit_extracted/ 
