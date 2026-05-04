@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RetinaScan AI — Diabetic Retinopathy Classifier</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+
+  <header>
+    <div class="logo">
+      <span class="logo-icon">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="16" stroke="currentColor" stroke-width="2"/>
+          <circle cx="18" cy="18" r="7" fill="currentColor" opacity="0.15"/>
+          <circle cx="18" cy="18" r="3" fill="currentColor"/>
+          <line x1="18" y1="2" x2="18" y2="8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="18" y1="28" x2="18" y2="34" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="2" y1="18" x2="8" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="28" y1="18" x2="34" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="logo-text">RetinaScan<span class="logo-ai">AI</span></span>
+    </div>
+    <nav class="nav-pills">
+      <span class="pill active">Classifier</span>
+      <span class="pill">About</span>
+    </nav>
+    <div class="model-badge">
+      <span class="dot pulse"></span>
+      EfficientNetB5 · APTOS 2019
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-label">// AI-Powered Fundus Analysis</div>
+      <h1>Diabetic Retinopathy<br/><em>Detection System</em></h1>
+      <p class="hero-sub">Upload a retinal fundus image and get an instant severity classification powered by EfficientNetB5 — trained on 3,662 clinical images with 88.8% Quadratic Kappa.</p>
+    </section>
+
+    <section class="classifier-panel">
+      
+      <!-- Upload Zone -->
+      <div class="upload-card" id="uploadCard">
+        <div class="upload-zone" id="dropZone">
+          <div class="upload-inner">
+            <div class="upload-icon" id="uploadIconArea">
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="20" width="48" height="36" rx="4" stroke="currentColor" stroke-width="2"/>
+                <path d="M32 8 L32 36 M20 20 L32 8 L44 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="48" cy="32" r="3" fill="currentColor" opacity="0.4"/>
+              </svg>
+            </div>
+            <div class="upload-text">
+              <strong>Drop fundus image here</strong>
+              <span>or click to browse — JPG, PNG, WEBP</span>
+            </div>
+            <div class="upload-hint">Recommended: 320×320px retinal fundus photograph</div>
+          </div>
+          <input type="file" id="fileInput" accept="image/*" hidden />
+        </div>
+
+        <!-- Preview area (hidden initially) -->
+        <div class="preview-area" id="previewArea" style="display:none">
+          <div class="preview-wrap">
+            <img id="previewImg" src="" alt="Retinal fundus preview" />
+            <div class="preview-overlay">
+              <div class="scan-line"></div>
+            </div>
+            <button class="btn-reset" id="resetBtn" title="Upload new image">✕ New Image</button>
+          </div>
+          <div class="image-meta" id="imageMeta"></div>
+        </div>
+      </div>
+
+      <!-- Analyze Button -->
+      <div class="action-row">
+        <button class="btn-analyze" id="analyzeBtn" disabled>
+          <span class="btn-text">Select Image to Analyze</span>
+          <span class="btn-icon">→</span>
+        </button>
+        <div class="api-note">
+          <span>⚡</span> Connect your deployed model endpoint in <code>app.js</code>
+        </div>
+      </div>
+
+      <!-- Results Panel -->
+      <div class="results-panel" id="resultsPanel" style="display:none">
+
+        <div class="result-header">
+          <div class="result-tag">Analysis Complete</div>
+          <div class="result-kappa">κ = 0.8881</div>
+        </div>
+
+        <div class="result-main">
+          <div class="result-severity" id="resultSeverity">
+            <div class="severity-level" id="severityLabel">—</div>
+            <div class="severity-desc" id="severityDesc">—</div>
+          </div>
+          <div class="result-grade">
+            <div class="grade-label">DR Grade</div>
+            <div class="grade-value" id="gradeValue">—</div>
+            <div class="grade-scale">/ 4</div>
+          </div>
+        </div>
+
+        <!-- Confidence bars -->
+        <div class="confidence-section">
+          <div class="conf-title">Class Probabilities</div>
+          <div class="conf-bars" id="confBars">
+            <!-- injected by JS -->
+          </div>
+        </div>
+
+        <!-- Recommendation -->
+        <div class="recommendation" id="recommendationBox">
+          <div class="rec-icon">🩺</div>
+          <div class="rec-text" id="recText">—</div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+          ⚠️ For research & educational purposes only. Not a substitute for professional medical diagnosis.
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loading-panel" id="loadingPanel" style="display:none">
+        <div class="loading-eye">
+          <div class="eye-outer"></div>
+          <div class="eye-inner"></div>
+          <div class="eye-pupil"></div>
+          <div class="scan-ring"></div>
+        </div>
+        <div class="loading-text">Analyzing retinal image<span class="dot-anim">...</span></div>
+        <div class="loading-steps" id="loadingSteps">
+          <span class="step active" id="step1">Preprocessing</span>
+          <span class="step-sep">→</span>
+          <span class="step" id="step2">Feature Extraction</span>
+          <span class="step-sep">→</span>
+          <span class="step" id="step3">Classification</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Info cards -->
+    <section class="info-grid">
+      <div class="info-card">
+        <div class="info-num">5</div>
+        <div class="info-label">Severity Classes</div>
+        <div class="info-desc">No DR · Mild · Moderate · Severe · Proliferative</div>
+      </div>
+      <div class="info-card">
+        <div class="info-num">88.8%</div>
+        <div class="info-label">Quadratic Kappa</div>
+        <div class="info-desc">State-of-the-art performance on APTOS 2019 validation set</div>
+      </div>
+      <div class="info-card">
+        <div class="info-num">3,662</div>
+        <div class="info-label">Training Images</div>
+        <div class="info-desc">Stratified 80/20 train-validation split with class balancing</div>
+      </div>
+      <div class="info-card">
+        <div class="info-num">ENetB5</div>
+        <div class="info-label">Backbone Model</div>
+        <div class="info-desc">EfficientNetB5 at 320×320 with ordinal regression loss</div>
+      </div>
+    </section>
+
+    <!-- Grade Reference -->
+    <section class="grade-ref">
+      <h2 class="section-title">DR Severity Scale</h2>
+      <div class="grade-list">
+        <div class="grade-item g0">
+          <div class="grade-dot"></div>
+          <div class="grade-info">
+            <strong>Grade 0</strong>
+            <span>No Diabetic Retinopathy</span>
+            <p>No lesions detected. Routine annual screening recommended.</p>
+          </div>
+        </div>
+        <div class="grade-item g1">
+          <div class="grade-dot"></div>
+          <div class="grade-info">
+            <strong>Grade 1 — Mild</strong>
+            <span>Microaneurysms only</span>
+            <p>Small balloon-like swellings in blood vessels. Annual follow-up.</p>
+          </div>
+        </div>
+        <div class="grade-item g2">
+          <div class="grade-dot"></div>
+          <div class="grade-info">
+            <strong>Grade 2 — Moderate</strong>
+            <span>Microaneurysms + other changes</span>
+            <p>Hemorrhages, exudates, or venous beading. 6-month review.</p>
+          </div>
+        </div>
+        <div class="grade-item g3">
+          <div class="grade-dot"></div>
+          <div class="grade-info">
+            <strong>Grade 3 — Severe</strong>
+            <span>Non-proliferative DR</span>
+            <p>More than 20 hemorrhages in all quadrants. Urgent referral.</p>
+          </div>
+        </div>
+        <div class="grade-item g4">
+          <div class="grade-dot"></div>
+          <div class="grade-info">
+            <strong>Grade 4 — Proliferative</strong>
+            <span>New vessel formation</span>
+            <p>Neovascularization, vitreous hemorrhage. Immediate treatment needed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-left">
+      <span class="logo-text small">RetinaScan<span class="logo-ai">AI</span></span>
+      <span>EfficientNetB5 · APTOS 2019 · Keras/TF</span>
+    </div>
+    <div class="footer-right">
+      Research tool only — not for clinical use
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
