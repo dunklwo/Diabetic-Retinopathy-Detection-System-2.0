@@ -21,12 +21,9 @@ Files
 - `server.py` — Flask backend for local deployment
 - `index.html/style.css/app.js` — Web frontend
 
- Run Locally
-```bash
-pip install -r requirements.txt
-python server.py
-```
-Then open `index.html` in browser.
+Model Weights
+Model hosted on Hugging Face (87MB — too large for GitHub):
+[Download vit_green_best.pth](https://huggingface.co/spaces/Devwanshi/retinascan)
 
  Disclaimer
 For research purposes only. Not a substitute for clinical diagnosis.
