@@ -7,3 +7,5 @@ opencv-python-headless
 pillow
 numpy
 scipy
+matplotlib
+huggingface_hub
